@@ -1,0 +1,7 @@
+{
+  "name": "xtool",
+  "version": "1.0.0",
+  "bspVersion": "2.0.0",
+  "languages": ["swift", "c", "cpp", "objective-c", "objective-cpp"],
+  "argv": ["/usr/bin/env", "xtool", "dev", "build-server"]
+}
