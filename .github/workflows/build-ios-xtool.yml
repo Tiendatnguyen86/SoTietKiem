@@ -1,0 +1,44 @@
+name: Build iOS IPA with xtool
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          swift --version
+
+      - name: Run SoTietKiemCore unit tests
+        run: swift test --filter SoTietKiemCoreTests
+
+      - name: Ensure AppIcon.png exists
+        run: test -s Resources/AppIcon.png || swift scripts/generate-icon.swift
+
+      - name: Install xtool
+        run: brew install xtool-org/tap/xtool
+
+      - name: Setup xtool SDK
+        env:
+          XTOOL_SKIP_AUTH: "1"
+        run: xtool sdk info || true
+
+      - name: Build unsigned IPA with xtool
+        run: |
+          xtool dev build -c release --ipa
+          ls -lh xtool/
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoTietKiem-iOS-IPA
+          path: xtool/*.ipa
