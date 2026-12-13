@@ -89,26 +89,28 @@ public enum BankNotificationParser {
     }
 
     private static func extractAccountHint(from text: String) -> String? {
-        let patterns = [
-            #"(?i)(?:tai khoan|tài khoản|so tk|số tk|tk)\s*[:.]?\s*[0-9xX*•]{2,}([0-9]{3,6})\b"#,
-            #"(?i)(?:tai khoan|tài khoản|tk)\s*[:.]?\s*([0-9]{3,16})\b"#,
-        ]
-        for pattern in patterns {
-            if let captured = firstCapture(pattern: pattern, in: text, group: 1) {
-                let digits = captured.filter(\.isNumber)
-                if digits.count >= 3 {
-                    return String(digits.suffix(4))
-                }
+        let pattern = #"(?i)(?:tai khoan|tài khoản|so tk|số tk|tk)\s*[:.]?\s*([0-9xX*•]{3,24})"#
+        guard let token = firstCapture(pattern: pattern, in: text, group: 1) else {
+            return nil
+        }
+        var trailing = ""
+        for char in token.reversed() {
+            if char.isNumber {
+                trailing.append(char)
+            } else {
+                break
             }
         }
-        return nil
+        let digits = String(trailing.reversed())
+        guard digits.count >= 3 else { return nil }
+        return String(digits.suffix(4))
     }
 
     private static func extractDeltaAmount(from text: String) -> (sign: String?, amount: Int64)? {
         // Priority 1: Explicit transaction delta label (GD:, PS:, So tien GD:, Biến động:)
         let labeledPatterns = [
-            #"(?i)(?:gd|ps|phat sinh|phát sinh|so tien gd|số tiền gd|biến động|bien dong)\s*[:=]?\s*([+-])?\s*([0-9][0-9.,]*)\s*(k|tr|m|vnđ|vnd|đ|₫)?"#,
-            #"(?i)(?:cộng|cong|nhận|nhan|tăng|tang|trừ|tru|giảm|giam|thanh toán|thanh toan)\s+([+-])?\s*([0-9][0-9.,]*)\s*(k|tr|m|vnđ|vnd|đ|₫)"#,
+            #"(?i)(?:gd|ps|phat sinh|phát sinh|so tien gd|số tiền gd|biến động|bien dong)\s*[:=]?\s*([+-])?\s*([0-9][0-9.,]*[0-9]|[0-9]+)\s*(k|tr|m|vnđ|vnd|đ|₫)?(?![0-9.,])"#,
+            #"(?i)(?:cộng|cong|nhận|nhan|tăng|tang|trừ|tru|giảm|giam|thanh toán|thanh toan)\s+([+-])?\s*([0-9][0-9.,]*[0-9]|[0-9]+)\s*(k|tr|m|vnđ|vnd|đ|₫)(?![0-9.,])"#,
         ]
 
         for pattern in labeledPatterns {
@@ -124,7 +126,7 @@ public enum BankNotificationParser {
 
         // Priority 2: Explicit signed currency anywhere outside balance markers
         let strippedOfBalance = removeBalanceSegments(from: text)
-        let signedPattern = #"([+-])\s*([0-9][0-9.,]*)\s*(k|tr|m|vnđ|vnd|đ|₫)?\b"#
+        let signedPattern = #"(?i)([+-])\s*([0-9][0-9.,]*[0-9]|[0-9]+)\s*(k|tr|m|vnđ|vnd|đ|₫)?(?![0-9.,])"#
         if let match = firstMatch(pattern: signedPattern, in: strippedOfBalance) {
             let sign = match.group(1)
             let numberRaw = match.group(2) ?? ""
@@ -135,7 +137,7 @@ public enum BankNotificationParser {
         }
 
         // Priority 3: Currency with explicit suffix outside balance segments
-        let unitPattern = #"(?i)\b([0-9][0-9.,]*)\s*(k|tr|m|vnđ|vnd|đ|₫)\b"#
+        let unitPattern = #"(?i)\b([0-9][0-9.,]*[0-9]|[0-9]+)\s*(k|tr|m|vnđ|vnd|đ|₫)(?![0-9.,])"#
         if let match = firstMatch(pattern: unitPattern, in: strippedOfBalance) {
             let numberRaw = match.group(1) ?? ""
             let unit = match.group(2) ?? ""
@@ -149,7 +151,7 @@ public enum BankNotificationParser {
 
     private static func extractBalanceAfter(from text: String) -> Int64? {
         let patterns = [
-            #"(?i)(?:sd|so du|số dư|sodu|balance)\s*(?:hiện tại|hien tai|mới|moi|cuối|cuoi)?\s*[:=]?\s*([0-9][0-9.,]*)\s*(k|tr|m|vnđ|vnd|đ|₫)?"#,
+            #"(?i)(?:sd|so du|số dư|sodu|balance)\s*(?:hiện tại|hien tai|mới|moi|cuối|cuoi)?\s*[:=]?\s*([0-9][0-9.,]*[0-9]|[0-9]+)\s*(k|tr|m|vnđ|vnd|đ|₫)?(?![0-9.,])"#,
         ]
         for pattern in patterns {
             if let match = firstMatch(pattern: pattern, in: text) {
@@ -164,7 +166,7 @@ public enum BankNotificationParser {
     }
 
     private static func removeBalanceSegments(from text: String) -> String {
-        let pattern = #"(?i)(?:sd|so du|số dư|sodu|balance)\s*(?:hiện tại|hien tai|mới|moi|cuối|cuoi)?\s*[:=]?\s*[0-9][0-9.,]*\s*(?:k|tr|m|vnđ|vnd|đ|₫)?"#
+        let pattern = #"(?i)(?:sd|so du|số dư|sodu|balance)\s*(?:hiện tại|hien tai|mới|moi|cuối|cuoi)?\s*[:=]?\s*(?:[0-9][0-9.,]*[0-9]|[0-9]+)\s*(?:k|tr|m|vnđ|vnd|đ|₫)?(?![0-9.,])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return text }
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
         return regex.stringByReplacingMatches(in: text, range: range, withTemplate: " ")
