@@ -6,7 +6,7 @@ struct WeeklyOverviewView: View {
 
     @State private var showingAddTransaction = false
     @State private var showingImportAlert = false
-    @State private var editingTransaction: Transaction?
+    @State private var editingTransaction: LedgerTransaction?
     @State private var presetDateForNew: Date?
 
     var body: some View {
@@ -16,107 +16,19 @@ struct WeeklyOverviewView: View {
 
         NavigationStack {
             List {
-                if let status = store.lastStatusMessage {
-                    Section {
-                        HStack(spacing: Theme.space2) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Theme.income)
-                            Text(status)
-                                .font(.subheadline)
-                            Spacer()
-                            Button("Đóng") {
-                                store.lastStatusMessage = nil
-                            }
-                            .font(.subheadline)
-                        }
-                    }
-                }
-
-                Section {
-                    weekNavigatorHeader
-                        .listRowInsets(EdgeInsets(top: Theme.space2, leading: 0, bottom: Theme.space2, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-
-                    WeekdayStampStrip(
-                        days: weekly.days,
-                        selectedDay: store.selectedDay,
-                        currencyMode: mode,
-                        onSelect: { store.toggleSelectedDay($0) }
-                    )
-                    .listRowInsets(EdgeInsets(top: Theme.space1, leading: 0, bottom: Theme.space2, trailing: 0))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
-
-                Section {
-                    heroSummaryBlock(weekly: weekly, debt: debt, mode: mode)
-                }
-
-                Section {
-                    WeeklyCashflowChart(
-                        days: weekly.days,
-                        selectedDay: store.selectedDay,
-                        currencyMode: mode,
-                        onSelectDay: { store.toggleSelectedDay($0) }
-                    )
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                }
-
-                Section {
-                    if store.displayedTransactions.isEmpty {
-                        ContentUnavailableView {
-                            Label(
-                                store.selectedDay == nil ? "Tuần này chưa có giao dịch" : "Ngày này chưa có giao dịch",
-                                systemImage: "tray"
-                            )
-                        } description: {
-                            Text("Nhấn dấu cộng để ghi tay hoặc dán thông báo trừ, cộng tiền từ ngân hàng")
-                        } actions: {
-                            Button("Ghi giao dịch") {
-                                presetDateForNew = store.selectedDay ?? Date()
-                                showingAddTransaction = true
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                    } else {
-                        ForEach(store.displayedTransactions) { transaction in
-                            Button {
-                                editingTransaction = transaction
-                            } label: {
-                                TransactionRowView(transaction: transaction, currencyMode: mode)
-                            }
-                            .buttonStyle(.plain)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    store.deleteTransaction(id: transaction.id)
-                                } label: {
-                                    Label("Xóa", systemImage: "trash")
-                                }
-                            }
-                        }
-                    }
-                } header: {
-                    HStack {
-                        Text(transactionSectionTitle)
-                        Spacer()
-                        if store.selectedDay != nil {
-                            Button("Xem cả tuần") {
-                                store.selectedDay = nil
-                            }
-                            .font(.footnote)
-                        }
-                    }
-                }
+                statusBannerSection
+                weekStripSection(weekly: weekly, mode: mode)
+                heroSection(weekly: weekly, debt: debt, mode: mode)
+                chartSection(weekly: weekly, mode: mode)
+                transactionsSection(mode: mode)
             }
-            .listStyle(.insetGrouped)
+            .iosInsetGroupedList()
             .navigationTitle("Tuần này")
             .refreshable {
                 store.reloadFromDisk()
             }
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .trailingAction) {
                     Button {
                         showingImportAlert = true
                     } label: {
@@ -148,6 +60,115 @@ struct WeeklyOverviewView: View {
             .sheet(isPresented: $showingImportAlert) {
                 ImportNotificationSheet()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var statusBannerSection: some View {
+        if let status = store.lastStatusMessage {
+            Section {
+                HStack(spacing: Theme.space2) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.income)
+                    Text(status)
+                        .font(.subheadline)
+                    Spacer()
+                    Button("Đóng") {
+                        store.lastStatusMessage = nil
+                    }
+                    .font(.subheadline)
+                }
+            }
+        }
+    }
+
+    private func weekStripSection(weekly: WeeklySummary, mode: CurrencyDisplayMode) -> some View {
+        Section {
+            weekNavigatorHeader
+                .listRowInsets(EdgeInsets(top: Theme.space2, leading: 0, bottom: Theme.space2, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+
+            WeekdayStampStrip(
+                days: weekly.days,
+                selectedDay: store.selectedDay,
+                currencyMode: mode,
+                onSelect: { store.toggleSelectedDay($0) }
+            )
+            .listRowInsets(EdgeInsets(top: Theme.space1, leading: 0, bottom: Theme.space2, trailing: 0))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
+    private func heroSection(weekly: WeeklySummary, debt: DebtSummary, mode: CurrencyDisplayMode) -> some View {
+        Section {
+            heroSummaryBlock(weekly: weekly, debt: debt, mode: mode)
+        }
+    }
+
+    private func chartSection(weekly: WeeklySummary, mode: CurrencyDisplayMode) -> some View {
+        Section {
+            WeeklyCashflowChart(
+                days: weekly.days,
+                selectedDay: store.selectedDay,
+                currencyMode: mode,
+                onSelectDay: { store.toggleSelectedDay($0) }
+            )
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private func transactionsSection(mode: CurrencyDisplayMode) -> some View {
+        Section {
+            if store.displayedTransactions.isEmpty {
+                emptyTransactionsView
+            } else {
+                ForEach(store.displayedTransactions) { transaction in
+                    Button {
+                        editingTransaction = transaction
+                    } label: {
+                        TransactionRowView(entry: transaction, currencyMode: mode)
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            store.deleteTransaction(id: transaction.id)
+                        } label: {
+                            Label("Xóa", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+        } header: {
+            HStack {
+                Text(transactionSectionTitle)
+                Spacer()
+                if store.selectedDay != nil {
+                    Button("Xem cả tuần") {
+                        store.selectedDay = nil
+                    }
+                    .font(.footnote)
+                }
+            }
+        }
+    }
+
+    private var emptyTransactionsView: some View {
+        ContentUnavailableView {
+            Label(
+                store.selectedDay == nil ? "Tuần này chưa có giao dịch" : "Ngày này chưa có giao dịch",
+                systemImage: "tray"
+            )
+        } description: {
+            Text("Nhấn dấu cộng để ghi tay hoặc dán thông báo trừ, cộng tiền từ ngân hàng")
+        } actions: {
+            Button("Ghi giao dịch") {
+                presetDateForNew = store.selectedDay ?? Date()
+                showingAddTransaction = true
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 

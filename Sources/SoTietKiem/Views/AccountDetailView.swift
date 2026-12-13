@@ -15,7 +15,7 @@ struct AccountDetailView: View {
         store.snapshot.accounts.first { $0.id == accountID }
     }
 
-    private var accountTransactions: [Transaction] {
+    private var accountTransactions: [LedgerTransaction] {
         guard let account else { return [] }
         return store.snapshot.transactions
             .filter {
@@ -46,7 +46,7 @@ struct AccountDetailView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(accountTransactions) { transaction in
-                            TransactionRowView(transaction: transaction, currencyMode: mode)
+                            TransactionRowView(entry: transaction, currencyMode: mode)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
                                         store.deleteTransaction(id: transaction.id)
@@ -69,11 +69,11 @@ struct AccountDetailView: View {
                 ContentUnavailableView("Không tìm thấy tài khoản", systemImage: "building.columns")
             }
         }
-        .listStyle(.insetGrouped)
+        .iosInsetGroupedList()
         .navigationTitle(account?.bankCode ?? "Tài khoản")
-        .navigationBarTitleDisplayMode(.inline)
+        .iosInlineNavigationTitle()
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .trailingAction) {
                 if account != nil {
                     Button("Sửa") {
                         showingEditAccount = true

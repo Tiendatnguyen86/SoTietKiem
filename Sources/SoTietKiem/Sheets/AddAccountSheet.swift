@@ -47,7 +47,7 @@ struct AddAccountSheet: View {
                     TextField("Mã ngân hàng (ví dụ: MB, TP)", text: $bankCode)
                     TextField("Tên ngân hàng", text: $bankName)
                     TextField("Số tài khoản (hoặc 4 số cuối)", text: $accountNumber)
-                        .keyboardType(.asciiCapable)
+                        .iosASCIIKeyboard()
                 } header: {
                     Text("Thông tin ngân hàng")
                 }
@@ -57,7 +57,7 @@ struct AddAccountSheet: View {
                         Text("Số dư hiện tại")
                         Spacer()
                         TextField("0k", text: $balanceText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                     }
@@ -68,7 +68,7 @@ struct AddAccountSheet: View {
                 }
             }
             .navigationTitle(editingAccount == nil ? "Thêm tài khoản" : "Sửa tài khoản")
-            .navigationBarTitleDisplayMode(.inline)
+            .iosInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") { dismiss() }

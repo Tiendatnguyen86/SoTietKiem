@@ -69,7 +69,7 @@ struct QuickSaveIntent: AppIntent {
             snapshot.accounts[index].currentBalanceVND += amountVND
         }
 
-        let transaction = Transaction(
+        let transaction = LedgerTransaction(
             accountID: primaryAccount?.id,
             bankLabel: primaryAccount?.bankCode ?? "Tiền mặt",
             kind: .income,

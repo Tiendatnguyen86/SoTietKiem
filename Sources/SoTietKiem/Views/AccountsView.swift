@@ -77,10 +77,10 @@ struct AccountsView: View {
                     Text("Cập nhật số dư từ thông báo")
                 }
             }
-            .listStyle(.insetGrouped)
+            .iosInsetGroupedList()
             .navigationTitle("Tài khoản")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .trailingAction) {
                     Button {
                         showingAddAccount = true
                     } label: {

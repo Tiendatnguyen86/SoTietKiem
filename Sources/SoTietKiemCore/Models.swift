@@ -113,7 +113,7 @@ public struct BankAccount: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-public struct Transaction: Identifiable, Codable, Hashable, Sendable {
+public struct LedgerTransaction: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var accountID: UUID?
     public var bankLabel: String
@@ -223,14 +223,14 @@ public struct LedgerSnapshot: Codable, Equatable, Sendable {
 
     public var schemaVersion: Int
     public var accounts: [BankAccount]
-    public var transactions: [Transaction]
+    public var transactions: [LedgerTransaction]
     public var debts: [DebtRecord]
     public var settings: SavingsSettings
 
     public init(
         schemaVersion: Int = LedgerSnapshot.currentSchemaVersion,
         accounts: [BankAccount] = [],
-        transactions: [Transaction] = [],
+        transactions: [LedgerTransaction] = [],
         debts: [DebtRecord] = [],
         settings: SavingsSettings = SavingsSettings()
     ) {
@@ -310,7 +310,7 @@ public enum SampleData {
         ]
 
         let transactions = [
-            Transaction(
+            LedgerTransaction(
                 accountID: mbID,
                 bankLabel: "MB",
                 kind: .income,
@@ -321,7 +321,7 @@ public enum SampleData {
                 rawNotification: "TK 055xxxx4211|GD: +500,000VND|SD: 3,700,000VND|ND: Trich tiet kiem dau tuan",
                 balanceAfterVND: 3_700_000
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: mbID,
                 bankLabel: "MB",
                 kind: .expense,
@@ -332,7 +332,7 @@ public enum SampleData {
                 rawNotification: "TK 055xxxx4211|GD: -45,000VND|SD: 3,655,000VND|ND: Com trua van phong",
                 balanceAfterVND: 3_655_000
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: tpID,
                 bankLabel: "TP",
                 kind: .income,
@@ -343,7 +343,7 @@ public enum SampleData {
                 rawNotification: "(TPBank): TK xxxx085 PS:+250.000VND SD: 2.100.000VND ND: Hoan tien mua hang",
                 balanceAfterVND: 2_100_000
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: tpID,
                 bankLabel: "TP",
                 kind: .expense,
@@ -354,7 +354,7 @@ public enum SampleData {
                 rawNotification: "(TPBank): TK xxxx085 PS:-85.000VND SD: 2.015.000VND ND: Do xang xe may",
                 balanceAfterVND: 2_015_000
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: mbID,
                 bankLabel: "MB",
                 kind: .income,
@@ -363,7 +363,7 @@ public enum SampleData {
                 note: "Tiết kiệm tiền cà phê",
                 source: .manual
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: mbID,
                 bankLabel: "MB",
                 kind: .expense,
@@ -374,7 +374,7 @@ public enum SampleData {
                 rawNotification: "TK 055xxxx4211|GD: -260,000VND|SD: 3,575,000VND|ND: Sieu thi cuoi tuan",
                 balanceAfterVND: 3_575_000
             ),
-            Transaction(
+            LedgerTransaction(
                 accountID: tpID,
                 bankLabel: "TP",
                 kind: .income,

@@ -10,7 +10,7 @@ public struct DailySummary: Identifiable, Hashable, Sendable {
     public let netSavingVND: Int64
     public let transactionCount: Int
     public let metDailyGoal: Bool
-    public let transactions: [Transaction]
+    public let transactions: [LedgerTransaction]
 
     public init(
         date: Date,
@@ -21,7 +21,7 @@ public struct DailySummary: Identifiable, Hashable, Sendable {
         netSavingVND: Int64,
         transactionCount: Int,
         metDailyGoal: Bool,
-        transactions: [Transaction]
+        transactions: [LedgerTransaction]
     ) {
         self.date = date
         self.shortLabel = shortLabel

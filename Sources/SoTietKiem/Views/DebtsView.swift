@@ -119,11 +119,11 @@ struct DebtsView: View {
                     Text(filter.rawValue)
                 }
             }
-            .listStyle(.insetGrouped)
+            .iosInsetGroupedList()
             .navigationTitle("Sổ nợ")
             .searchable(text: $searchText, prompt: "Tìm theo tên hoặc ghi chú")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .trailingAction) {
                     Button {
                         showingAddDebt = true
                     } label: {

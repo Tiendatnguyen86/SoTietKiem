@@ -96,7 +96,7 @@ struct ImportNotificationSheet: View {
                 }
             }
             .navigationTitle("Nhập thông báo NH")
-            .navigationBarTitleDisplayMode(.inline)
+            .iosInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") {

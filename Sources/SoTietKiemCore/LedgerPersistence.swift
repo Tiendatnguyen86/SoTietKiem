@@ -45,7 +45,7 @@ public final class LedgerPersistence: @unchecked Sendable {
     }
 
     @discardableResult
-    public func appendParsedAlert(_ alert: ParsedBankAlert) throws -> (transaction: Transaction, matchedAccount: BankAccount?) {
+    public func appendParsedAlert(_ alert: ParsedBankAlert) throws -> (transaction: LedgerTransaction, matchedAccount: BankAccount?) {
         lock.lock()
         defer { lock.unlock() }
 
@@ -81,7 +81,7 @@ public final class LedgerPersistence: @unchecked Sendable {
             matchedAccount = snapshot.accounts[index]
         }
 
-        let transaction = Transaction(
+        let transaction = LedgerTransaction(
             accountID: matchedAccount?.id,
             bankLabel: matchedAccount?.bankCode ?? alert.bankCode,
             kind: alert.kind,

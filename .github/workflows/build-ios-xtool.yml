@@ -27,11 +27,6 @@ jobs:
       - name: Install xtool
         run: brew install xtool-org/tap/xtool
 
-      - name: Setup xtool SDK
-        env:
-          XTOOL_SKIP_AUTH: "1"
-        run: xtool sdk info || true
-
       - name: Build unsigned IPA with xtool
         run: |
           xtool dev build -c release --ipa

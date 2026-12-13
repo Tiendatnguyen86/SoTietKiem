@@ -7,7 +7,7 @@ struct AddTransactionSheet: View {
 
     let initialDate: Date
     let initialAccountID: UUID?
-    let editingTransaction: Transaction?
+    let editingTransaction: LedgerTransaction?
 
     @State private var kind: TransactionKind = .income
     @State private var amountText = ""
@@ -22,7 +22,7 @@ struct AddTransactionSheet: View {
     init(
         initialDate: Date = Date(),
         initialAccountID: UUID? = nil,
-        editingTransaction: Transaction? = nil
+        editingTransaction: LedgerTransaction? = nil
     ) {
         self.initialDate = initialDate
         self.initialAccountID = initialAccountID
@@ -56,7 +56,7 @@ struct AddTransactionSheet: View {
                         Text("Số tiền")
                         Spacer()
                         TextField("50k", text: $amountText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.title3.weight(.semibold).monospacedDigit())
                             .focused($isAmountFocused)
@@ -104,7 +104,7 @@ struct AddTransactionSheet: View {
                 }
             }
             .navigationTitle(editingTransaction == nil ? "Ghi giao dịch" : "Sửa giao dịch")
-            .navigationBarTitleDisplayMode(.inline)
+            .iosInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") {
@@ -117,12 +117,14 @@ struct AddTransactionSheet: View {
                     }
                     .disabled(!canSave)
                 }
+                #if os(iOS)
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Xong") {
                         isAmountFocused = false
                     }
                 }
+                #endif
             }
             .sensoryFeedback(.success, trigger: savedTrigger)
             .onAppear {

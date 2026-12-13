@@ -56,7 +56,7 @@ final class LedgerStore {
         return weeklySummary.days.first { LedgerCalendar.isSameDay($0.date, selectedDay) }
     }
 
-    var displayedTransactions: [Transaction] {
+    var displayedTransactions: [LedgerTransaction] {
         if let daySummary = displayedDaySummary {
             return daySummary.transactions
         }
@@ -139,7 +139,7 @@ final class LedgerStore {
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalNote = cleanNote.isEmpty ? kind.title : cleanNote
 
-        let transaction = Transaction(
+        let transaction = LedgerTransaction(
             accountID: accountIndex.map { snapshot.accounts[$0].id },
             bankLabel: bankLabel,
             kind: kind,
@@ -156,7 +156,7 @@ final class LedgerStore {
         persist()
     }
 
-    func updateTransaction(_ updated: Transaction) {
+    func updateTransaction(_ updated: LedgerTransaction) {
         guard let existingIndex = snapshot.transactions.firstIndex(where: { $0.id == updated.id }) else {
             return
         }
@@ -379,7 +379,7 @@ final class LedgerStore {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    private func scheduleLocalCaptureNotification(for transaction: Transaction) {
+    private func scheduleLocalCaptureNotification(for transaction: LedgerTransaction) {
         let content = UNMutableNotificationContent()
         content.title = "Đã ghi nhận \(transaction.kind.title.lowercased())"
         let formatted = CurrencyFormatter.format(

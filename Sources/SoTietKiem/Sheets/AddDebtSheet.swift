@@ -46,7 +46,7 @@ struct AddDebtSheet: View {
                         Text("Số tiền")
                         Spacer()
                         TextField("50k", text: $amountText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                     }
@@ -66,7 +66,7 @@ struct AddDebtSheet: View {
                 }
             }
             .navigationTitle("Thêm khoản nợ")
-            .navigationBarTitleDisplayMode(.inline)
+            .iosInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") { dismiss() }
@@ -119,7 +119,7 @@ struct SettleDebtSheet: View {
                         Text("Số tiền thanh toán")
                         Spacer()
                         TextField("50k", text: $amountText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                     }
@@ -138,7 +138,7 @@ struct SettleDebtSheet: View {
                 }
             }
             .navigationTitle(debt.direction == .receivable ? "Thu nợ" : "Trả nợ")
-            .navigationBarTitleDisplayMode(.inline)
+            .iosInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") { dismiss() }

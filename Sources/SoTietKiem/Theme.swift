@@ -1,6 +1,8 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 
 enum Theme {
@@ -82,6 +84,54 @@ enum Theme {
         })
         #else
         Color(red: light.0, green: light.1, blue: light.2)
+        #endif
+    }
+}
+
+extension ToolbarItemPlacement {
+    static var trailingAction: ToolbarItemPlacement {
+        #if os(iOS)
+        return .topBarTrailing
+        #else
+        return .primaryAction
+        #endif
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func iosInsetGroupedList() -> some View {
+        #if os(iOS)
+        self.listStyle(.insetGrouped)
+        #else
+        self.listStyle(.inset)
+        #endif
+    }
+
+    @ViewBuilder
+    func iosInlineNavigationTitle() -> some View {
+        #if os(iOS)
+        self.navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func iosDecimalPadKeyboard() -> some View {
+        #if os(iOS)
+        self.keyboardType(.decimalPad)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func iosASCIIKeyboard() -> some View {
+        #if os(iOS)
+        self.keyboardType(.asciiCapable)
+        #else
+        self
         #endif
     }
 }

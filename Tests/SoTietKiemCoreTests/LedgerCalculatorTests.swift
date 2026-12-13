@@ -12,9 +12,9 @@ final class LedgerCalculatorTests: XCTestCase {
                 BankAccount(bankCode: "MB", bankName: "MB Bank", accountNumber: "4211", currentBalanceVND: 1_000_000)
             ],
             transactions: [
-                Transaction(bankLabel: "MB", kind: .income, amountVND: 300_000, date: monday, note: "Tiết kiệm T2"),
-                Transaction(bankLabel: "MB", kind: .expense, amountVND: 50_000, date: monday, note: "Cà phê"),
-                Transaction(bankLabel: "MB", kind: .income, amountVND: 200_000, date: sunday, note: "Tiết kiệm CN")
+                LedgerTransaction(bankLabel: "MB", kind: .income, amountVND: 300_000, date: monday, note: "Tiết kiệm T2"),
+                LedgerTransaction(bankLabel: "MB", kind: .expense, amountVND: 50_000, date: monday, note: "Cà phê"),
+                LedgerTransaction(bankLabel: "MB", kind: .income, amountVND: 200_000, date: sunday, note: "Tiết kiệm CN")
             ],
             debts: [
                 DebtRecord(personName: "Vy", amountVND: 50_000, direction: .receivable),

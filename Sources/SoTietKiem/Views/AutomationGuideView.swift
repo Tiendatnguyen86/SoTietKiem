@@ -69,9 +69,9 @@ struct AutomationGuideView: View {
                 Text("Thử nghiệm bộ đọc thông báo")
             }
         }
-        .listStyle(.insetGrouped)
+        .iosInsetGroupedList()
         .navigationTitle("Tự động bắt thông báo")
-        .navigationBarTitleDisplayMode(.inline)
+        .iosInlineNavigationTitle()
     }
 
     private func stepRow(number: String, text: String) -> some View {

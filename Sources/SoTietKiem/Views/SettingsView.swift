@@ -23,7 +23,7 @@ struct SettingsView: View {
                         Text("Mục tiêu mỗi ngày")
                         Spacer()
                         TextField("100k", text: $dailyGoalText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                             .frame(width: 120)
@@ -34,7 +34,7 @@ struct SettingsView: View {
                         Text("Mục tiêu mỗi tuần")
                         Spacer()
                         TextField("700k", text: $weeklyGoalText)
-                            .keyboardType(.decimalPad)
+                            .iosDecimalPadKeyboard()
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                             .frame(width: 120)
@@ -127,7 +127,7 @@ struct SettingsView: View {
                     Text("Dữ liệu lưu cục bộ trên máy. Hiện tại có \(store.snapshot.transactions.count) giao dịch và \(store.snapshot.debts.count) khoản nợ (\(CurrencyFormatter.format(store.totalBankBalanceVND, mode: mode))).")
                 }
             }
-            .listStyle(.insetGrouped)
+            .iosInsetGroupedList()
             .navigationTitle("Cài đặt")
             .onAppear {
                 dailyGoalText = CurrencyFormatter.format(store.snapshot.settings.dailyTargetVND, mode: .compactK)
